@@ -1,0 +1,9 @@
+mkdir -p ~/lliurex-private && chmod 700 ~/lliurex-private
+ldapsearch -H ldaps://<ldap-server-primary> \
+  -D "cn=<consultation-account>,ou=<unit>,dc=edu,dc=gva,dc=es" -W \
+  -b "dc=edu,dc=gva,dc=es" \
+  "(&(sAMAccountName=<login-alumno>)(objectCategory=person)(objectClass=user))" \
+  userAccountControl lockoutTime badPwdCount pwdLastSet accountExpires \
+  logonHours userWorkstations memberOf centro1 \
+  > ~/lliurex-private/alumno.ldif
+chmod 600 ~/lliurex-private/alumno.ldif
