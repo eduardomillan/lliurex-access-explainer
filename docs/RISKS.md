@@ -108,3 +108,27 @@ automatically by `install.sh`/`uninstall.sh`; `sddm-greeter --test-mode`
 is used to visually validate the new greeter without touching the active
 session; a second virtual terminal with a root shell and the rollback
 command ready is kept open before ever restarting `sddm` for real.
+
+## 8. Directory credentials must never reach client machines
+
+The central directory has a read-only consultation account (see
+[LDAP_AD_INFO.md](LDAP_AD_INFO.md)). Its credentials must not be placed
+on client machines, read from client configuration, or used by the
+plugin or by any script that runs on a client.
+
+Why: a shared directory credential on every client is exposed to any
+process with root on that machine, and to anyone who copies a machine
+image or its configuration. Using it to query the directory would also
+turn the plugin into a per-student lookup oracle, the same concern as
+point 5 but with access to central data.
+
+**Mitigation:**
+- `AccessExplainer` reads only local signals (sssd logs, `sssctl`,
+  `AccessControlManager` read methods). It never opens a connection to
+  the directory.
+- Central attributes (`lockoutTime`, `logonHours`, `userWorkstations`,
+  `memberOf`) are used only offline, by the center's ICT coordinator, to
+  check a real, reviewed case, through their own named access to the
+  central directory and with [`diagnose/`](../diagnose/).
+- Any finding that a directory credential is exposed is reported to the
+  directory's administrator before it is discussed in this repository.

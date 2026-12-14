@@ -43,6 +43,11 @@ parsing a distinctive log line for that kind of denial, which
 
 ## Explicitly out of scope (see ARCHITECTURE.md for the full reasoning)
 
+No directory lookups at login time. The plugin never opens a connection to
+the central directory, not even read-only, and no directory credential is
+deployed to clients (see [RISKS.md](RISKS.md) point 8). Phase 2 relies only
+on the local `KRB5KDC_ERR_*` evidence described above.
+
 No new PAM module (`pam_script.so` or otherwise). If real-world testing
 on the pilot shows the journal-scraping approach in Phase 1 is too
 unreliable (rotation, delay), that decision gets revisited here - but it

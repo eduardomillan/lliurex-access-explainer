@@ -21,8 +21,10 @@ values only in a private, uncommitted working copy.
 
 - A dedicated read-only consultation account, of the form
   `cn=<consultation-account>,ou=<unit>,dc=edu,dc=gva,dc=es`.
-- Its password is never stored in this repository. Supply it at run
-  time from a local, permission-restricted source.
+- Its password is never stored in this repository. It must not be placed
+  on client machines or used for individual lookups; see
+  [RISKS.md](RISKS.md) point 8. Access to a specific student's data goes
+  through the center's ICT coordinator and the CDC, under named accounts.
 
 ## Group search
 
