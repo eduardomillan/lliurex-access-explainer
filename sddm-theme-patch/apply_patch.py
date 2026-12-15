@@ -125,6 +125,8 @@ INSERT_2 = '''    N4D.Proxy
                 parts.push(value[n].iface + ": " + value[n].ip);
             }
             root.explainerNetworkInfo = parts.join("  ·  ");
+            // Got an address: stop polling (see networkInfoRetryTimer).
+            if (parts.length > 0) { networkInfoRetryTimer.stop(); }
         }
     }
 
@@ -405,7 +407,10 @@ INSERT_14 = '''    readonly property int autoLoginTimeout: 30000 //30 seconds
     // AccessExplainer: Ethernet/Wi-Fi IPs, filled once
     // local_get_network_info responds; empty until then or if it fails
     // (the status bar label just hides itself in that case).
-    property string explainerNetworkInfo: ""'''
+    property string explainerNetworkInfo: ""
+
+    // AccessExplainer: how many times networkInfoRetryTimer has polled.
+    property int explainerNetworkTries: 0'''
 
 ANCHOR_15 = '''    /* Clock refresh timer */
     Timer {
@@ -418,6 +423,22 @@ INSERT_15 = '''    // AccessExplainer: auto-hide the login-failure message after
         interval: root.explainerDisplayMs
         repeat: false
         onTriggered: { message.visible = false; }
+    }
+
+    // AccessExplainer: the boot-time IP may not be ready when the login
+    // screen first appears (GitHub issue #3). Poll get_network_info every
+    // 3 s, up to 20 times (~60 s), and stop as soon as an address shows.
+    // Each poll is an ordinary async N4D call, so it never holds up a
+    // login-failure explanation.
+    Timer {
+        id: networkInfoRetryTimer
+        interval: 3000
+        repeat: true
+        onTriggered: {
+            root.explainerNetworkTries++;
+            if (root.explainerNetworkTries >= 20) { stop(); return; }
+            local_get_network_info.call([]);
+        }
     }
 
     /* Clock refresh timer */
@@ -440,6 +461,7 @@ INSERT_16 = '''        local_get_settings.call([]);
         local_lliurex_version.call([]);
         local_get_display_seconds.call([]);
         local_get_network_info.call([]);
+        networkInfoRetryTimer.start();
 
         tags.reload();'''
 

@@ -1,6 +1,6 @@
---- Main.qml.pristine	2026-11-06 13:14:08.901192972 +0100
-+++ Main.qml.patched	2026-11-06 17:33:13.339671847 +0100
-@@ -56,6 +56,17 @@
+--- Main.qml.pristine	2026-12-15 00:19:45.972735422 +0100
++++ Main.qml.patched	2026-12-15 02:05:32.969602440 +0100
+@@ -56,6 +56,20 @@
  
      readonly property int autoLoginTimeout: 30000 //30 seconds
  
@@ -15,10 +15,13 @@
 +    // (the status bar label just hides itself in that case).
 +    property string explainerNetworkInfo: ""
 +
++    // AccessExplainer: how many times networkInfoRetryTimer has polled.
++    property int explainerNetworkTries: 0
++
      property Item topWindow: loginFrame
      property bool firstBoot: true
      property int loginMode : Main.LoginMode.Local
-@@ -101,6 +112,17 @@
+@@ -101,6 +115,17 @@
          message.visible=true;
          root.topWindow = loginFrame;
          root.topWindow.enabled = true;
@@ -36,7 +39,7 @@
      }
  
      function showWarning(msg)
-@@ -110,6 +132,7 @@
+@@ -110,6 +135,7 @@
          message.visible = true;
          //root.topWindow = loginFrame;
          root.topWindow.enabled = true;
@@ -44,7 +47,7 @@
      }
  
      function isLocal(username)
-@@ -597,6 +620,71 @@
+@@ -597,6 +623,73 @@
  
      N4D.Proxy
      {
@@ -108,6 +111,8 @@
 +                parts.push(value[n].iface + ": " + value[n].ip);
 +            }
 +            root.explainerNetworkInfo = parts.join("  ·  ");
++            // Got an address: stop polling (see networkInfoRetryTimer).
++            if (parts.length > 0) { networkInfoRetryTimer.stop(); }
 +        }
 +    }
 +
@@ -116,16 +121,17 @@
          id: local_get_active_connections
          client: n4dLocal
          plugin: "WifiEduGva"
-@@ -635,6 +723,8 @@
+@@ -635,6 +728,9 @@
          local_get_autologin.call([]);
          local_get_whitelist.call([]);
          local_lliurex_version.call([]);
 +        local_get_display_seconds.call([]);
 +        local_get_network_info.call([]);
++        networkInfoRetryTimer.start();
  
          tags.reload();
      }
-@@ -650,8 +740,12 @@
+@@ -650,8 +746,12 @@
          }
          
          function onLoginFailed() {
@@ -140,7 +146,7 @@
              loginFrame.enabled=true;
              txtPass.text = "";
              txtPass.focus = true;
-@@ -676,6 +770,16 @@
+@@ -676,6 +776,32 @@
          visible: active && Qt.inputMethod.visible
      }
      
@@ -154,10 +160,26 @@
 +        onTriggered: { message.visible = false; }
 +    }
 +
++    // AccessExplainer: the boot-time IP may not be ready when the login
++    // screen first appears (GitHub issue #3). Poll get_network_info every
++    // 3 s, up to 20 times (~60 s), and stop as soon as an address shows.
++    // Each poll is an ordinary async N4D call, so it never holds up a
++    // login-failure explanation.
++    Timer {
++        id: networkInfoRetryTimer
++        interval: 3000
++        repeat: true
++        onTriggered: {
++            root.explainerNetworkTries++;
++            if (root.explainerNetworkTries >= 20) { stop(); return; }
++            local_get_network_info.call([]);
++        }
++    }
++
      /* Clock refresh timer */
      Timer {
          id: timerClock
-@@ -815,8 +919,8 @@
+@@ -815,8 +941,8 @@
      LLX.Window {
          id: loginFrame
          visible: root.topWindow == this
@@ -168,7 +190,7 @@
          margin:24
          focus: true
          
-@@ -839,6 +943,15 @@
+@@ -839,6 +965,15 @@
              }
          }
          
@@ -184,7 +206,7 @@
          ColumnLayout {
              id: loginColumn
              spacing: 8
-@@ -855,7 +968,22 @@
+@@ -855,7 +990,22 @@
                  width: 320
                  Layout.alignment: Qt.AlignHCenter
              }
@@ -208,7 +230,7 @@
              Item {
                  Layout.fillHeight:true
              }
-@@ -881,10 +1009,17 @@
+@@ -881,10 +1031,17 @@
                      id: txtUser
                      implicitWidth: 200
                      focus: true
@@ -226,7 +248,7 @@
                      
                  }
                  
-@@ -906,8 +1041,15 @@
+@@ -906,8 +1063,15 @@
                      id: txtPass
                      implicitWidth: 200
                      echoMode: TextInput.Password
@@ -243,7 +265,7 @@
                      Keys.onReturnPressed: {
                          loginFrame.enabled = false;
                          login();
-@@ -969,20 +1111,25 @@
+@@ -969,20 +1133,25 @@
              }
              
              Item {
@@ -274,7 +296,7 @@
                  implicitWidth: 200
                  //anchors.horizontalCenter: parent.horizontalCenter
                  Layout.alignment: Qt.AlignHCenter
-@@ -992,9 +1139,10 @@
+@@ -992,9 +1161,10 @@
                      login();
                  }
              }
@@ -287,7 +309,7 @@
      }
  
      Timer {
-@@ -1459,11 +1607,24 @@
+@@ -1459,11 +1629,24 @@
              PlasmaComponents.Label {
                  id: widgetHost
                  Layout.alignment: Qt.AlignRight

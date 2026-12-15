@@ -67,6 +67,9 @@ Item {
     // (the status bar label just hides itself in that case).
     property string explainerNetworkInfo: ""
 
+    // AccessExplainer: how many times networkInfoRetryTimer has polled.
+    property int explainerNetworkTries: 0
+
     property Item topWindow: loginFrame
     property bool firstBoot: true
     property int loginMode : Main.LoginMode.Local
@@ -680,6 +683,8 @@ Item {
                 parts.push(value[n].iface + ": " + value[n].ip);
             }
             root.explainerNetworkInfo = parts.join("  ·  ");
+            // Got an address: stop polling (see networkInfoRetryTimer).
+            if (parts.length > 0) { networkInfoRetryTimer.stop(); }
         }
     }
 
@@ -725,6 +730,7 @@ Item {
         local_lliurex_version.call([]);
         local_get_display_seconds.call([]);
         local_get_network_info.call([]);
+        networkInfoRetryTimer.start();
 
         tags.reload();
     }
@@ -778,6 +784,22 @@ Item {
         interval: root.explainerDisplayMs
         repeat: false
         onTriggered: { message.visible = false; }
+    }
+
+    // AccessExplainer: the boot-time IP may not be ready when the login
+    // screen first appears (GitHub issue #3). Poll get_network_info every
+    // 3 s, up to 20 times (~60 s), and stop as soon as an address shows.
+    // Each poll is an ordinary async N4D call, so it never holds up a
+    // login-failure explanation.
+    Timer {
+        id: networkInfoRetryTimer
+        interval: 3000
+        repeat: true
+        onTriggered: {
+            root.explainerNetworkTries++;
+            if (root.explainerNetworkTries >= 20) { stop(); return; }
+            local_get_network_info.call([]);
+        }
     }
 
     /* Clock refresh timer */
