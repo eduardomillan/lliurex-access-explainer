@@ -15,6 +15,8 @@ aren't properties of the project itself.
 
 ### Font size increase has no visible effect
 
+GitHub issue: [#1](https://github.com/eduardomillan/lliurex-access-explainer/issues/1)
+
 **Status: unresolved.**
 
 **What was requested**: enlarge every text element in the login box
@@ -65,6 +67,8 @@ passing with no warnings.
 
 ### Transient "Checking the reason..." message always shows in English
 
+GitHub issue: [#2](https://github.com/eduardomillan/lliurex-access-explainer/issues/2)
+
 **Status: unresolved, low impact.** `showWarning(i18nd("lliurex-sddm-theme","Checking the reason for the failure..."))`
 goes through the theme's own translation catalog via `i18nd()`, same as
 every other stock UI string in `Main.qml`. Since no `es`/`ca@valencia`
@@ -81,6 +85,8 @@ directly in the QML instead of using `i18nd()` for this one string,
 matching how the pilot-active label already does it via `explainerLang()`.
 
 ### Network IP label shows nothing if the IP isn't ready yet at boot
+
+GitHub issue: [#3](https://github.com/eduardomillan/lliurex-access-explainer/issues/3)
 
 **Status: unresolved.** `get_network_info()` reads the IP at the moment
 `Main.qml` asks for it, right as the login screen first appears. On a
@@ -102,6 +108,8 @@ the login screen.
 
 ### Implement Phase 2 (explicit Kerberos error mapping)
 
+GitHub issue: [#4](https://github.com/eduardomillan/lliurex-access-explainer/issues/4)
+
 `KRB5KDC_ERR_CLIENT_REVOKED` / `KRB5KDC_ERR_KEY_EXPIRED` / `KRB5KDC_ERR_POLICY`
 detection and mapping to the `kdc_account_locked` / `kdc_password_expired`
 / `kdc_policy_restriction` categories. Wording already agreed in
@@ -110,6 +118,8 @@ domain section and parsing `/var/log/sssd/sssd_be_EDU.GVA.ES.log`. See
 [PHASE2.md](PHASE2.md).
 
 ### Finish and validate the `.deb` package
+
+GitHub issue: [#5](https://github.com/eduardomillan/lliurex-access-explainer/issues/5)
 
 `debian/` scaffolding exists (`control`, `changelog`, `rules`,
 `postinst`/`prerm`/`postrm`, `copyright`, `source/format`), reusing
@@ -122,6 +132,8 @@ confirmed** as the intended license for this project.
 
 ### Pick up the postponed Ansible deployment stage
 
+GitHub issue: [#6](https://github.com/eduardomillan/lliurex-access-explainer/issues/6)
+
 Deliberately not started yet - see
 [FUTURE-ANSIBLE-DEPLOYMENT.md](FUTURE-ANSIBLE-DEPLOYMENT.md). Needed
 before moving from today's handful of individual test machines to the
@@ -133,6 +145,8 @@ package is installed/absent" instead of copying files by hand).
 
 ### Pedagogical review of the on-screen message wording
 
+GitHub issue: [#7](https://github.com/eduardomillan/lliurex-access-explainer/issues/7)
+
 All message text ([MESSAGES.md](MESSAGES.md)) was written by this
 project's own author/AI assistant aiming for "an average 14-year-old
 reading level," but hasn't been reviewed by an actual teacher or
@@ -142,6 +156,8 @@ pilot, in both `es` and `ca`.
 ## `wontfix`
 
 ### Switch `messages.py` to gettext `.po`/`.mo` files
+
+GitHub issue: [#8](https://github.com/eduardomillan/lliurex-access-explainer/issues/8) (closed as not planned)
 
 Considered: the rest of the LliureX ecosystem (including
 `lliurex-sddm-theme` itself, via `i18nd()`) uses gettext `.po`/`.mo`
