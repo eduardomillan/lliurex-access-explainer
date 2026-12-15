@@ -7,6 +7,15 @@ current version, also shown on the login screen's pilot-active label.
 
 ## [Unreleased]
 
+### Added
+- Login-screen warning when an installed package differs from the version
+  this build was tested with: `lliurex-sddm-theme`, `n4d`,
+  `n4d-lliurex-access-control` or `qml-module-edupals-n4d` (RISKS.md #1
+  and #2). The warning reads `/var/lib/dpkg/status` (no subprocess) and
+  shows "⚠ Actualización necesaria de esta ventana" (Valencian:
+  "⚠ Actualització necessària d'esta finestra"). Each difference is also written to the N4D log. The tested
+  versions are `TESTED_PACKAGE_VERSIONS` in `AccessExplainer.py`.
+
 ### Fixed
 - The status-bar IP label no longer stays empty when an interface has
   no address yet at boot (GitHub issue #3). The greeter now re-requests

@@ -138,6 +138,25 @@ INSERT_2 = '''    N4D.Proxy
         }
     }
 
+    N4D.Proxy
+    {
+        // AccessExplainer: asked once per greeter start whether any installed
+        // package differs from the versions this build was tested with
+        // (RISKS.md #1 and #2). Details go to the N4D log, not the screen.
+        id: local_get_package_warnings
+        client: n4dLocal
+        plugin: "AccessExplainer"
+        method: "get_package_warnings"
+
+        onError: {
+            console.log("AccessExplainer: failed to check package versions");
+        }
+
+        onResponse: {
+            root.explainerPackageWarning = value.length > 0 ? root.explainerPackageWarningText() : "";
+        }
+    }
+
 '''
 
 # Anchor 3 is matched with a regex (not a literal string) because the
@@ -420,6 +439,17 @@ INSERT_14 = '''    readonly property int autoLoginTimeout: 30000 //30 seconds
     // AccessExplainer: how many times networkInfoRetryTimer has polled.
     property int explainerNetworkTries: 0
 
+    // AccessExplainer: non-empty when an installed package differs from the
+    // versions this build was tested with (RISKS.md #1 and #2).
+    property string explainerPackageWarning: ""
+
+    function explainerPackageWarningText()
+    {
+        return explainerLang() === "ca"
+            ? "⚠ Actualització necessària d'esta finestra"
+            : "⚠ Actualización necesaria de esta ventana";
+    }
+
     // AccessExplainer: status-bar network label state. 0 = still looking,
     // 1 = address shown, 2 = no address after about 60 s, 3 = plugin
     // unreachable (so "no address" is not claimed without evidence).
@@ -488,6 +518,7 @@ INSERT_16 = '''        local_get_settings.call([]);
         local_get_display_seconds.call([]);
         local_get_network_info.call([]);
         networkInfoRetryTimer.start();
+        local_get_package_warnings.call([]);
 
         tags.reload();'''
 
@@ -562,6 +593,18 @@ INSERT_19 = '''            PlasmaComponents.Label {
                 horizontalAlignment: Text.AlignHCenter
 
                 text: root.explainerNetworkText()
+            }
+
+            PlasmaComponents.Label {
+                // AccessExplainer: warns that this project needs an update
+                // because an installed package changed (RISKS.md #1 and #2).
+                id: widgetExplainerWarning
+                Layout.alignment: Qt.AlignRight
+
+                horizontalAlignment: Text.AlignHCenter
+
+                text: root.explainerPackageWarning
+                visible: text.length > 0
             }'''
 
 

@@ -24,6 +24,11 @@
 			"allowed_groups": [
 				"anonymous"
 			]
+		},
+		"get_package_warnings": {
+			"allowed_groups": [
+				"anonymous"
+			]
 		}
 	}
 }

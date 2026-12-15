@@ -19,11 +19,12 @@ supported_versions:
     verified_host: "prn5-10366948 (ThinkPad test machine)"
     sha256_pristine: "8c30d0e90fdccf6c63056fd91851e2ea90f200844d984b770c38812c31c3f824"
     # sha256_patched below was regenerated for the boot-time network IP
-    # retry and status indicator (GitHub issue #3). The last value
-    # deployed to test machines was
+    # retry and status indicator (GitHub issue #3) and the package-version
+    # warning (RISKS.md #1 and #2). The last value deployed to test
+    # machines was
     # bab4064430f7597df5b5f26fc19eff857f801683762b2cacddd547a89fd4c435.
     # The current patched file is not yet verified on a real greeter.
-    sha256_patched: "b94f5d54f7af71cb5a22932e34117a783d7bbecce21df33bf1e1e08826b8c5ab"
+    sha256_patched: "198a8bc5451ac6cac8ca90be4582ca9284bfa17dd27235da9e6de911bdff8082"
     # v1.0.4: only the label's version string changed (v1.0.3 -> v1.0.4),
     # no functional change in this version bump - see CHANGELOG.md.
     #
