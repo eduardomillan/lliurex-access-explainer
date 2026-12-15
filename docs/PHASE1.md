@@ -55,13 +55,11 @@ explanation, reusing the existing N4D + SDDM theme integration (see
 
 The transient message `"Checking the reason for the failure..."` and the
 real explanation string are passed through `showWarning()`/`showError()`
-as plain QML strings. The transient one goes through the theme's own
-`i18nd()` catalog like every other UI string in `Main.qml` - until a
-`es`/`ca@valencia` translation is added to `lliurex-sddm-theme`'s own
-`.po`/`.mo` files, it will render in English. The actual explanation
-string returned by `AccessExplainer` is already pre-translated server-side
-(the plugin picks `es` or `ca` itself based on the `lang` argument), so
-that one is correct from day one. Tracked here, not yet fixed.
+as plain QML strings. The real explanation is pre-translated server-side
+(the plugin picks `es` or `ca` itself based on the `lang` argument). The
+transient one used to go through the theme's `i18nd()` catalog, which has
+no `es`/`ca` entry, so it always showed in English. It is now hardcoded
+per language in `Main.qml` (`explainerCheckingText()`, issue #2).
 
 ## Not needed for Phase 1
 

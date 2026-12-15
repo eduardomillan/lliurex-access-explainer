@@ -175,7 +175,7 @@ INSERT_3 = '''        function onLoginFailed() {
             // AccessExplainer: show a transient message while we ask the
             // local N4D plugin for the real reason; onError/onResponse of
             // local_explain_login_failure take over from here.
-            showWarning(i18nd("lliurex-sddm-theme","Checking the reason for the failure..."));
+            showWarning(root.explainerCheckingText());
             local_explain_login_failure.call([txtUser.text, explainerLang()]);
 
             loginFrame.enabled=true;
@@ -448,6 +448,16 @@ INSERT_14 = '''    readonly property int autoLoginTimeout: 30000 //30 seconds
         return explainerLang() === "ca"
             ? "⚠ Actualització necessària d'esta finestra"
             : "⚠ Actualización necesaria de esta ventana";
+    }
+
+    // AccessExplainer: transient message while the real reason is fetched.
+    // Hardcoded per language, not i18nd(): the theme's catalog has no es/ca
+    // entry for this string, so i18nd() would always show English (issue #2).
+    function explainerCheckingText()
+    {
+        return explainerLang() === "ca"
+            ? "Comprovant el motiu de la fallada..."
+            : "Comprobando el motivo del fallo...";
     }
 
     // AccessExplainer: status-bar network label state. 0 = still looking,
