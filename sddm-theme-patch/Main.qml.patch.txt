@@ -1,5 +1,5 @@
 --- Main.qml.pristine	2026-12-15 00:19:45.972735422 +0100
-+++ Main.qml.patched	2026-12-15 02:50:48.850217924 +0100
++++ Main.qml.patched	2026-12-15 02:54:11.011632203 +0100
 @@ -56,6 +56,45 @@
  
      readonly property int autoLoginTimeout: 30000 //30 seconds
@@ -25,8 +25,8 @@
 +    function explainerPackageWarningText()
 +    {
 +        return explainerLang() === "ca"
-+            ? "⚠ Cal actualitzar lliurex-access-explainer"
-+            : "⚠ Hay que actualizar lliurex-access-explainer";
++            ? "⚠ Actualització necessària d'esta finestra"
++            : "⚠ Actualización necesaria de esta ventana";
 +    }
 +
 +    // AccessExplainer: status-bar network label state. 0 = still looking,

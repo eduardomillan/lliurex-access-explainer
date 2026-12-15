@@ -446,8 +446,8 @@ INSERT_14 = '''    readonly property int autoLoginTimeout: 30000 //30 seconds
     function explainerPackageWarningText()
     {
         return explainerLang() === "ca"
-            ? "⚠ Cal actualitzar lliurex-access-explainer"
-            : "⚠ Hay que actualizar lliurex-access-explainer";
+            ? "⚠ Actualització necessària d'esta finestra"
+            : "⚠ Actualización necesaria de esta ventana";
     }
 
     // AccessExplainer: status-bar network label state. 0 = still looking,
