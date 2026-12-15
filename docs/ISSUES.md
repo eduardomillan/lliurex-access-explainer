@@ -65,25 +65,6 @@ passing with no warnings.
 `ANCHOR_7`/`INSERT_7` (label), `ANCHOR_9`/`INSERT_9` (`txtUser`),
 `ANCHOR_10`/`INSERT_10` (`txtPass`), `ANCHOR_11`/`INSERT_11` (`btnLogin`).
 
-### Transient "Checking the reason..." message always shows in English
-
-GitHub issue: [#2](https://github.com/eduardomillan/lliurex-access-explainer/issues/2)
-
-**Status: unresolved, low impact.** `showWarning(i18nd("lliurex-sddm-theme","Checking the reason for the failure..."))`
-goes through the theme's own translation catalog via `i18nd()`, same as
-every other stock UI string in `Main.qml`. Since no `es`/`ca@valencia`
-`.po`/`.mo` entry exists for this new string (it isn't part of upstream
-`lliurex-sddm-theme`), `i18nd()` falls back to echoing the string
-unchanged - always English, regardless of the greeter's locale. The
-*actual* explanation that replaces it a moment later (from
-`AccessExplainer`) is correctly translated, since that one is
-pre-translated server-side, not routed through `i18nd()`. Tracked in
-[MESSAGES.md](MESSAGES.md) and [PHASE1.md](PHASE1.md). Fix would mean
-either adding real translation file entries to a patched
-`lliurex-sddm-theme`, or (simpler) just hardcoding the `es`/`ca` text
-directly in the QML instead of using `i18nd()` for this one string,
-matching how the pilot-active label already does it via `explainerLang()`.
-
 ## `enhancement`
 
 ### Implement Phase 2 (explicit Kerberos error mapping)

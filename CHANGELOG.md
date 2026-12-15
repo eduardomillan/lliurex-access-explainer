@@ -17,6 +17,10 @@ current version, also shown on the login screen's pilot-active label.
   versions are `TESTED_PACKAGE_VERSIONS` in `AccessExplainer.py`.
 
 ### Fixed
+- The transient "Checking the reason..." message is now shown in Spanish
+  or Valencian (GitHub issue #2). It is hardcoded per language in
+  `Main.qml` instead of going through `i18nd()`, because the theme's
+  catalog has no entry for it and the fallback always showed English.
 - The status-bar IP label no longer stays empty when an interface has
   no address yet at boot (GitHub issue #3). The greeter now re-requests
   `get_network_info()` every 3 s, up to about 60 s, and stops as soon as

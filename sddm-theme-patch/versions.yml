@@ -24,7 +24,7 @@ supported_versions:
     # machines was
     # bab4064430f7597df5b5f26fc19eff857f801683762b2cacddd547a89fd4c435.
     # The current patched file is not yet verified on a real greeter.
-    sha256_patched: "198a8bc5451ac6cac8ca90be4582ca9284bfa17dd27235da9e6de911bdff8082"
+    sha256_patched: "b2334330e942ac1aa311fde1b2d5c9283a2bfccd1c69b0d10904443aa2690c50"
     # v1.0.4: only the label's version string changed (v1.0.3 -> v1.0.4),
     # no functional change in this version bump - see CHANGELOG.md.
     #
