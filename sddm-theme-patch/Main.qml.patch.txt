@@ -1,6 +1,6 @@
 --- Main.qml.pristine	2026-12-15 00:19:45.972735422 +0100
-+++ Main.qml.patched	2026-12-15 02:05:32.969602440 +0100
-@@ -56,6 +56,20 @@
++++ Main.qml.patched	2026-12-15 02:24:13.402978751 +0100
+@@ -56,6 +56,34 @@
  
      readonly property int autoLoginTimeout: 30000 //30 seconds
  
@@ -18,10 +18,24 @@
 +    // AccessExplainer: how many times networkInfoRetryTimer has polled.
 +    property int explainerNetworkTries: 0
 +
++    // AccessExplainer: status-bar network label state. 0 = still looking,
++    // 1 = address shown, 2 = no address after about 60 s, 3 = plugin
++    // unreachable (so "no address" is not claimed without evidence).
++    property int explainerNetworkStatus: 0
++
++    function explainerNetworkText()
++    {
++        var ca = explainerLang() === "ca";
++        if (explainerNetworkStatus === 1) return "✔ " + explainerNetworkInfo;
++        if (explainerNetworkStatus === 2) return "✖ " + (ca ? "Sense IP" : "Sin IP");
++        if (explainerNetworkStatus === 3) return "⚠ IP no disponible";
++        return "… " + (ca ? "Buscant IP" : "Buscando IP");
++    }
++
      property Item topWindow: loginFrame
      property bool firstBoot: true
      property int loginMode : Main.LoginMode.Local
-@@ -101,6 +115,17 @@
+@@ -101,6 +129,17 @@
          message.visible=true;
          root.topWindow = loginFrame;
          root.topWindow.enabled = true;
@@ -39,7 +53,7 @@
      }
  
      function showWarning(msg)
-@@ -110,6 +135,7 @@
+@@ -110,6 +149,7 @@
          message.visible = true;
          //root.topWindow = loginFrame;
          root.topWindow.enabled = true;
@@ -47,7 +61,7 @@
      }
  
      function isLocal(username)
-@@ -597,6 +623,73 @@
+@@ -597,6 +637,81 @@
  
      N4D.Proxy
      {
@@ -103,6 +117,7 @@
 +
 +        onError: {
 +            console.log("AccessExplainer: failed to fetch network info");
++            if (root.explainerNetworkStatus !== 1) { root.explainerNetworkStatus = 3; }
 +        }
 +
 +        onResponse: {
@@ -111,8 +126,15 @@
 +                parts.push(value[n].iface + ": " + value[n].ip);
 +            }
 +            root.explainerNetworkInfo = parts.join("  ·  ");
-+            // Got an address: stop polling (see networkInfoRetryTimer).
-+            if (parts.length > 0) { networkInfoRetryTimer.stop(); }
++            if (parts.length > 0) {
++                // Got an address: stop polling (see networkInfoRetryTimer).
++                root.explainerNetworkStatus = 1;
++                networkInfoRetryTimer.stop();
++            } else if (root.explainerNetworkTries >= 20) {
++                root.explainerNetworkStatus = 2;
++            } else {
++                root.explainerNetworkStatus = 0;
++            }
 +        }
 +    }
 +
@@ -121,7 +143,7 @@
          id: local_get_active_connections
          client: n4dLocal
          plugin: "WifiEduGva"
-@@ -635,6 +728,9 @@
+@@ -635,6 +750,9 @@
          local_get_autologin.call([]);
          local_get_whitelist.call([]);
          local_lliurex_version.call([]);
@@ -131,7 +153,7 @@
  
          tags.reload();
      }
-@@ -650,8 +746,12 @@
+@@ -650,8 +768,12 @@
          }
          
          function onLoginFailed() {
@@ -146,7 +168,7 @@
              loginFrame.enabled=true;
              txtPass.text = "";
              txtPass.focus = true;
-@@ -676,6 +776,32 @@
+@@ -676,6 +798,36 @@
          visible: active && Qt.inputMethod.visible
      }
      
@@ -171,7 +193,11 @@
 +        repeat: true
 +        onTriggered: {
 +            root.explainerNetworkTries++;
-+            if (root.explainerNetworkTries >= 20) { stop(); return; }
++            if (root.explainerNetworkTries >= 20) {
++                stop();
++                if (root.explainerNetworkStatus === 0) { root.explainerNetworkStatus = 2; }
++                return;
++            }
 +            local_get_network_info.call([]);
 +        }
 +    }
@@ -179,7 +205,7 @@
      /* Clock refresh timer */
      Timer {
          id: timerClock
-@@ -815,8 +941,8 @@
+@@ -815,8 +967,8 @@
      LLX.Window {
          id: loginFrame
          visible: root.topWindow == this
@@ -190,7 +216,7 @@
          margin:24
          focus: true
          
-@@ -839,6 +965,15 @@
+@@ -839,6 +991,15 @@
              }
          }
          
@@ -206,7 +232,7 @@
          ColumnLayout {
              id: loginColumn
              spacing: 8
-@@ -855,7 +990,22 @@
+@@ -855,7 +1016,22 @@
                  width: 320
                  Layout.alignment: Qt.AlignHCenter
              }
@@ -230,7 +256,7 @@
              Item {
                  Layout.fillHeight:true
              }
-@@ -881,10 +1031,17 @@
+@@ -881,10 +1057,17 @@
                      id: txtUser
                      implicitWidth: 200
                      focus: true
@@ -248,7 +274,7 @@
                      
                  }
                  
-@@ -906,8 +1063,15 @@
+@@ -906,8 +1089,15 @@
                      id: txtPass
                      implicitWidth: 200
                      echoMode: TextInput.Password
@@ -265,7 +291,7 @@
                      Keys.onReturnPressed: {
                          loginFrame.enabled = false;
                          login();
-@@ -969,20 +1133,25 @@
+@@ -969,20 +1159,25 @@
              }
              
              Item {
@@ -296,7 +322,7 @@
                  implicitWidth: 200
                  //anchors.horizontalCenter: parent.horizontalCenter
                  Layout.alignment: Qt.AlignHCenter
-@@ -992,9 +1161,10 @@
+@@ -992,9 +1187,10 @@
                      login();
                  }
              }
@@ -309,7 +335,7 @@
      }
  
      Timer {
-@@ -1459,11 +1629,24 @@
+@@ -1459,11 +1655,23 @@
              PlasmaComponents.Label {
                  id: widgetHost
                  Layout.alignment: Qt.AlignRight
@@ -332,8 +358,7 @@
 +
 +                horizontalAlignment: Text.AlignHCenter
 +
-+                text: root.explainerNetworkInfo
-+                visible: text.length > 0
++                text: root.explainerNetworkText()
              }
  
              PlasmaComponents.Label {

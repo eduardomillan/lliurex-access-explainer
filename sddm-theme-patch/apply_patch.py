@@ -117,6 +117,7 @@ INSERT_2 = '''    N4D.Proxy
 
         onError: {
             console.log("AccessExplainer: failed to fetch network info");
+            if (root.explainerNetworkStatus !== 1) { root.explainerNetworkStatus = 3; }
         }
 
         onResponse: {
@@ -125,8 +126,15 @@ INSERT_2 = '''    N4D.Proxy
                 parts.push(value[n].iface + ": " + value[n].ip);
             }
             root.explainerNetworkInfo = parts.join("  ·  ");
-            // Got an address: stop polling (see networkInfoRetryTimer).
-            if (parts.length > 0) { networkInfoRetryTimer.stop(); }
+            if (parts.length > 0) {
+                // Got an address: stop polling (see networkInfoRetryTimer).
+                root.explainerNetworkStatus = 1;
+                networkInfoRetryTimer.stop();
+            } else if (root.explainerNetworkTries >= 20) {
+                root.explainerNetworkStatus = 2;
+            } else {
+                root.explainerNetworkStatus = 0;
+            }
         }
     }
 
@@ -410,7 +418,21 @@ INSERT_14 = '''    readonly property int autoLoginTimeout: 30000 //30 seconds
     property string explainerNetworkInfo: ""
 
     // AccessExplainer: how many times networkInfoRetryTimer has polled.
-    property int explainerNetworkTries: 0'''
+    property int explainerNetworkTries: 0
+
+    // AccessExplainer: status-bar network label state. 0 = still looking,
+    // 1 = address shown, 2 = no address after about 60 s, 3 = plugin
+    // unreachable (so "no address" is not claimed without evidence).
+    property int explainerNetworkStatus: 0
+
+    function explainerNetworkText()
+    {
+        var ca = explainerLang() === "ca";
+        if (explainerNetworkStatus === 1) return "✔ " + explainerNetworkInfo;
+        if (explainerNetworkStatus === 2) return "✖ " + (ca ? "Sense IP" : "Sin IP");
+        if (explainerNetworkStatus === 3) return "⚠ IP no disponible";
+        return "… " + (ca ? "Buscant IP" : "Buscando IP");
+    }'''
 
 ANCHOR_15 = '''    /* Clock refresh timer */
     Timer {
@@ -436,7 +458,11 @@ INSERT_15 = '''    // AccessExplainer: auto-hide the login-failure message after
         repeat: true
         onTriggered: {
             root.explainerNetworkTries++;
-            if (root.explainerNetworkTries >= 20) { stop(); return; }
+            if (root.explainerNetworkTries >= 20) {
+                stop();
+                if (root.explainerNetworkStatus === 0) { root.explainerNetworkStatus = 2; }
+                return;
+            }
             local_get_network_info.call([]);
         }
     }
@@ -535,8 +561,7 @@ INSERT_19 = '''            PlasmaComponents.Label {
 
                 horizontalAlignment: Text.AlignHCenter
 
-                text: root.explainerNetworkInfo
-                visible: text.length > 0
+                text: root.explainerNetworkText()
             }'''
 
 

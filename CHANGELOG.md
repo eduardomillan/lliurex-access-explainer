@@ -13,6 +13,10 @@ current version, also shown on the login screen's pilot-active label.
   `get_network_info()` every 3 s, up to about 60 s, and stops as soon as
   an address is shown. The polling runs from QML as async N4D calls, so
   it does not block the plugin or login-failure explanations.
+- The label is always visible and shows its state with a symbol:
+  `…` searching, `✔ <iface>: <ip>` address found, `✖ Sin IP` / `Sense IP`
+  when none is found after about 60 s, `⚠ IP no disponible` if the
+  plugin cannot be reached.
 
 ### Notes
 - Machines that already have the previous patched `Main.qml` need
