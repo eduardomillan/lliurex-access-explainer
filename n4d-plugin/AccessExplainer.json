@@ -25,6 +25,11 @@
 				"anonymous"
 			]
 		},
+		"get_network_retry_seconds": {
+			"allowed_groups": [
+				"anonymous"
+			]
+		},
 		"get_package_warnings": {
 			"allowed_groups": [
 				"anonymous"

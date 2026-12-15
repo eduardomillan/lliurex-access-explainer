@@ -8,6 +8,12 @@ current version, also shown on the login screen's pilot-active label.
 ## [Unreleased]
 
 ### Added
+- The boot-time network retry time is configurable (default 60 s). Write
+  the number of seconds, from 1 to 600, to
+  `/etc/lliurex-access-explainer/network_retry_seconds.conf`. The greeter
+  reads it at startup through `get_network_retry_seconds()`, the same way
+  `display_seconds.conf` works. Without the file, or with an invalid value,
+  the default applies.
 - Login-screen warning when an installed package differs from the version
   this build was tested with: `lliurex-sddm-theme`, `n4d`,
   `n4d-lliurex-access-control` or `qml-module-edupals-n4d` (RISKS.md #1

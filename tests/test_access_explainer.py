@@ -563,3 +563,33 @@ def test_get_package_warnings_empty_not_false_alarm_when_status_unreadable(tmp_p
     with patch.object(ae_module, "DPKG_STATUS_FILE", tmp_path / "missing"):
         resp = explainer.get_package_warnings()
     assert resp["return"] == []
+
+
+def test_get_network_retry_seconds_default_when_no_config_file():
+    explainer = make_explainer()
+    fake_path = MagicMock()
+    fake_path.exists.return_value = False
+    with patch.object(ae_module, "NETWORK_RETRY_SECONDS_CONFIG_FILE", fake_path):
+        resp = explainer.get_network_retry_seconds()
+    assert resp["return"] == ae_module.NETWORK_RETRY_SECONDS_DEFAULT == 60
+
+
+def test_get_network_retry_seconds_reads_config_file_override():
+    explainer = make_explainer()
+    fake_path = MagicMock()
+    fake_path.exists.return_value = True
+    fake_path.read_text.return_value = "90\n"
+    with patch.object(ae_module, "NETWORK_RETRY_SECONDS_CONFIG_FILE", fake_path):
+        resp = explainer.get_network_retry_seconds()
+    assert resp["return"] == 90
+
+
+def test_get_network_retry_seconds_falls_back_on_invalid_or_out_of_range_value():
+    explainer = make_explainer()
+    for content in ("not-a-number", "0", "-5", "601"):
+        fake_path = MagicMock()
+        fake_path.exists.return_value = True
+        fake_path.read_text.return_value = content
+        with patch.object(ae_module, "NETWORK_RETRY_SECONDS_CONFIG_FILE", fake_path):
+            resp = explainer.get_network_retry_seconds()
+        assert resp["return"] == ae_module.NETWORK_RETRY_SECONDS_DEFAULT, content
