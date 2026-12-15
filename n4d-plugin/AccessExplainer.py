@@ -78,6 +78,13 @@ PAM_SSS_RECEIVED_RE = re.compile(r"received for user [^:]+:\s*(\d+)")
 DISPLAY_SECONDS_DEFAULT = 20
 DISPLAY_SECONDS_CONFIG_FILE = Path("/etc/lliurex-access-explainer/display_seconds.conf")
 
+# How long, in seconds, the greeter keeps asking get_network_info() for an
+# address at boot before it shows "no address" (GitHub issue #3). Same
+# mechanism as display_seconds: a plain text file with just the number.
+# Values outside 1..600 fall back to the default.
+NETWORK_RETRY_SECONDS_DEFAULT = 60
+NETWORK_RETRY_SECONDS_CONFIG_FILE = Path("/etc/lliurex-access-explainer/network_retry_seconds.conf")
+
 # Where _physical_interfaces looks for network interfaces. A module-level
 # constant (not inlined in the method) so tests can point it at a fake
 # directory tree instead of the real /sys.
@@ -127,6 +134,24 @@ class AccessExplainer:
 		return n4d.responses.build_successful_call_response(DISPLAY_SECONDS_DEFAULT)
 
 	#def get_display_seconds
+
+	def get_network_retry_seconds(self):
+		'''Anonymous, read-only. How long, in seconds, Main.qml keeps asking
+		get_network_info() for an address at boot before showing "no
+		address". Reads NETWORK_RETRY_SECONDS_CONFIG_FILE if present (a plain
+		text file with just the number), otherwise
+		NETWORK_RETRY_SECONDS_DEFAULT. Never raises, and never returns a value
+		outside 1..600.'''
+		try:
+			if NETWORK_RETRY_SECONDS_CONFIG_FILE.exists():
+				value = int(NETWORK_RETRY_SECONDS_CONFIG_FILE.read_text().strip())
+				if 0 < value <= 600:
+					return n4d.responses.build_successful_call_response(value)
+		except Exception as e:
+			print(f"AccessExplainer.get_network_retry_seconds. Error: {e}")
+		return n4d.responses.build_successful_call_response(NETWORK_RETRY_SECONDS_DEFAULT)
+
+	#def get_network_retry_seconds
 
 	def _physical_interfaces(self):
 		'''Maps interface name -> "wifi"/"ethernet" for real network

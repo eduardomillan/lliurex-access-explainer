@@ -130,11 +130,30 @@ INSERT_2 = '''    N4D.Proxy
                 // Got an address: stop polling (see networkInfoRetryTimer).
                 root.explainerNetworkStatus = 1;
                 networkInfoRetryTimer.stop();
-            } else if (root.explainerNetworkTries >= 20) {
+            } else if (root.explainerNetworkTries >= root.explainerNetworkMaxTries) {
                 root.explainerNetworkStatus = 2;
             } else {
                 root.explainerNetworkStatus = 0;
             }
+        }
+    }
+
+    N4D.Proxy
+    {
+        // AccessExplainer: how long the boot-time network retry lasts (GitHub
+        // issue #3). Read from /etc/lliurex-access-explainer/network_retry_seconds.conf;
+        // the default applies until this responds, or if it fails.
+        id: local_get_network_retry
+        client: n4dLocal
+        plugin: "AccessExplainer"
+        method: "get_network_retry_seconds"
+
+        onError: {
+            console.log("AccessExplainer: failed to fetch network retry time, keeping default");
+        }
+
+        onResponse: {
+            root.explainerNetworkMaxTries = Math.max(1, Math.ceil(value * 1000 / networkInfoRetryTimer.interval));
         }
     }
 
@@ -439,6 +458,11 @@ INSERT_14 = '''    readonly property int autoLoginTimeout: 30000 //30 seconds
     // AccessExplainer: how many times networkInfoRetryTimer has polled.
     property int explainerNetworkTries: 0
 
+    // AccessExplainer: number of polls before giving up. Starts at the
+    // default (60 s at 3 s per poll) and is replaced by the value from
+    // get_network_retry_seconds() once it responds.
+    property int explainerNetworkMaxTries: 20
+
     // AccessExplainer: non-empty when an installed package differs from the
     // versions this build was tested with (RISKS.md #1 and #2).
     property string explainerPackageWarning: ""
@@ -461,7 +485,7 @@ INSERT_14 = '''    readonly property int autoLoginTimeout: 30000 //30 seconds
     }
 
     // AccessExplainer: status-bar network label state. 0 = still looking,
-    // 1 = address shown, 2 = no address after about 60 s, 3 = plugin
+    // 1 = address shown, 2 = no address once the retry time is up, 3 = plugin
     // unreachable (so "no address" is not claimed without evidence).
     property int explainerNetworkStatus: 0
 
@@ -489,7 +513,8 @@ INSERT_15 = '''    // AccessExplainer: auto-hide the login-failure message after
 
     // AccessExplainer: the boot-time IP may not be ready when the login
     // screen first appears (GitHub issue #3). Poll get_network_info every
-    // 3 s, up to 20 times (~60 s), and stop as soon as an address shows.
+    // 3 s, up to explainerNetworkMaxTries times (60 s by default, set by
+    // get_network_retry_seconds), and stop as soon as an address shows.
     // Each poll is an ordinary async N4D call, so it never holds up a
     // login-failure explanation.
     Timer {
@@ -498,7 +523,7 @@ INSERT_15 = '''    // AccessExplainer: auto-hide the login-failure message after
         repeat: true
         onTriggered: {
             root.explainerNetworkTries++;
-            if (root.explainerNetworkTries >= 20) {
+            if (root.explainerNetworkTries >= root.explainerNetworkMaxTries) {
                 stop();
                 if (root.explainerNetworkStatus === 0) { root.explainerNetworkStatus = 2; }
                 return;
@@ -529,6 +554,7 @@ INSERT_16 = '''        local_get_settings.call([]);
         local_get_network_info.call([]);
         networkInfoRetryTimer.start();
         local_get_package_warnings.call([]);
+        local_get_network_retry.call([]);
 
         tags.reload();'''
 
