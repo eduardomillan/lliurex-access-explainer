@@ -1,3 +1,18 @@
+lliurex-access-explainer (1.1.0-1) unstable; urgency=low
+
+  * Login screen warns when a tracked package differs from the tested
+    version ("Actualizacion necesaria de esta ventana").
+  * Transient "checking the reason" message now shown in es/ca.
+  * Status-bar IP label retries at boot for up to 60 s and shows its state.
+  * install.sh upgrades older versions of this project's Main.qml patch
+    in place (sha256_previous_patched in versions.yml) instead of
+    refusing them, so package upgrades actually update the theme patch.
+  * Fix .deb file permissions (rsync --chmod), stop shipping .gitignore.
+  * Add GPLv3 LICENSE, build-release.sh, check_status.py and theme patch
+    consistency tests.
+
+ -- Eduardo Millan <eduardo.millan@gmail.com>  Tue, 15 Dec 2026 13:46:33 +0100
+
 lliurex-access-explainer (1.0.4-1) unstable; urgency=low
 
   * Version bump only, no functional change.

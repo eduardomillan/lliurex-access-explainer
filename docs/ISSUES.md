@@ -87,9 +87,11 @@ GitHub issue: [#5](https://github.com/eduardomillan/lliurex-access-explainer/iss
 `scripts/install.sh`/`uninstall.sh` directly from the maintainer
 scripts rather than duplicating their logic. Not yet built
 (`dpkg-buildpackage`) or tested end to end (install, reinstall/upgrade
-idempotency, `remove`, `purge`). The `copyright` file currently assumes
-GPL-3+ (matching the rest of the LliureX ecosystem) - **not yet
-confirmed** as the intended license for this project.
+idempotency, `remove`, `purge`). Since 1.1.0, an upgrade also
+updates an older version of the theme patch in place (see
+[CHECK_SDDM_VERSION.md](CHECK_SDDM_VERSION.md)); that path still needs
+checking on a real machine. License confirmed as GPL-3+ (`LICENSE` at
+the repo root).
 
 ### Pick up the postponed Ansible deployment stage
 

@@ -28,14 +28,20 @@ Compare the resulting sha256 against the `sha256_pristine` /
   `install.sh` should report that and do nothing, not error out.
 - Matches `sha256_pristine` -> expected, clean state; `install.sh`
   should proceed to patch normally.
-- Matches neither -> the mismatch this document is about.
+- Matches one of `sha256_previous_patched` -> an older version of this
+  project's own patch. Since 1.1.0, `install.sh` upgrades it in place
+  (after verifying, or recreating, the pristine backup), so this is no
+  longer a mismatch.
+- Matches none of them -> the mismatch this document is about.
 
 ## Likely causes when the version string matches but the sha256 matches neither
 
 1. The file is already patched from an earlier session, but with a
    `Main.qml.patched` from a different, uncommitted version of the
    patch than the one currently in `sddm-theme-patch/` - so it matches
-   neither the current pristine nor the current patched sha256.
+   neither the current pristine nor the current patched sha256. (If
+   that older patch is known, add its sha256 to
+   `sha256_previous_patched` instead, and `install.sh` handles it.)
 2. A previous patch attempt was interrupted or left the file in an
    intermediate/corrupted state (e.g. a failed `apply_patch.py` run,
    or a backup restored incorrectly).

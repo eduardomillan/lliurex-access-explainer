@@ -74,14 +74,16 @@ if [[ -z "$installed_version" ]]; then
 fi
 echo "  Installed lliurex-sddm-theme version: $installed_version"
 
-read -r supported_sha_pristine supported_sha_patched <<<"$(python3 - "$REPO_ROOT/sddm-theme-patch/versions.yml" "$installed_version" <<'PYEOF'
+# Third field: comma-separated sha256_previous_patched list ("-" if none).
+read -r supported_sha_pristine supported_sha_patched supported_sha_previous <<<"$(python3 - "$REPO_ROOT/sddm-theme-patch/versions.yml" "$installed_version" <<'PYEOF'
 import sys, yaml
 path, version = sys.argv[1], sys.argv[2]
 with open(path) as fd:
     data = yaml.safe_load(fd)
 for entry in data.get("supported_versions", []):
     if entry.get("theme_version") == version:
-        print(entry["sha256_pristine"], entry["sha256_patched"])
+        previous = ",".join(entry.get("sha256_previous_patched") or []) or "-"
+        print(entry["sha256_pristine"], entry["sha256_patched"], previous)
         break
 PYEOF
 )"
@@ -101,16 +103,51 @@ if [[ "$current_sha" == "$patched_sha" ]]; then
     exit 0
 fi
 
-if [[ -n "${supported_sha_pristine:-}" ]] && [[ "$current_sha" != "$supported_sha_pristine" ]] && [[ $FORCE -ne 1 ]]; then
+# An older version of this project's own patch (listed in
+# sha256_previous_patched) is a known state, not an unknown one: upgrade it
+# in place. Without this, every release that changes Main.qml.patched would
+# leave already-patched machines stuck on the old patch after a package
+# upgrade, because the live file matches neither pristine nor current.
+is_previous_patch=0
+if [[ -n "${supported_sha_previous:-}" ]] && [[ ",${supported_sha_previous}," == *",${current_sha},"* ]]; then
+    is_previous_patch=1
+    echo "  Main.qml is an older version of this project's patch; upgrading it in place."
+fi
+
+if [[ $is_previous_patch -eq 0 ]] && [[ -n "${supported_sha_pristine:-}" ]] && [[ "$current_sha" != "$supported_sha_pristine" ]] && [[ $FORCE -ne 1 ]]; then
     echo "  ERROR: installed Main.qml does not match the known pristine sha256 for" >&2
-    echo "  version $installed_version, and it is not already our patched version." >&2
+    echo "  version $installed_version, and it is not any known version of our patch." >&2
     echo "  Refusing to overwrite an unknown state. Re-run with --force to override." >&2
+    echo "  See docs/CHECK_SDDM_VERSION.md." >&2
     exit 1
 fi
 
 mkdir -p "$BACKUP_DIR"
 backup_path="$BACKUP_DIR/Main.qml.orig-$installed_version"
-if [[ ! -f "$backup_path" ]]; then
+if [[ $is_previous_patch -eq 1 ]]; then
+    # The live file is NOT pristine here, so it must never become the
+    # backup: uninstall.sh restores whatever the backup holds.
+    if [[ -f "$backup_path" ]]; then
+        backup_sha="$(sha256sum "$backup_path" | awk '{print $1}')"
+        if [[ "$backup_sha" != "$supported_sha_pristine" ]]; then
+            echo "  ERROR: $backup_path does not match the known pristine sha256," >&2
+            echo "  so uninstall.sh could not restore a clean Main.qml from it." >&2
+            echo "  Fix the backup first (see docs/CHECK_SDDM_VERSION.md), then re-run." >&2
+            exit 1
+        fi
+        echo "  Pristine backup already exists at $backup_path (verified, not overwritten)."
+    else
+        repo_pristine="$REPO_ROOT/sddm-theme-patch/Main.qml.pristine"
+        repo_pristine_sha="$(sha256sum "$repo_pristine" | awk '{print $1}')"
+        if [[ "$repo_pristine_sha" != "$supported_sha_pristine" ]]; then
+            echo "  ERROR: no backup at $backup_path, and the bundled Main.qml.pristine" >&2
+            echo "  does not match the known pristine sha256 either. Refusing to continue." >&2
+            exit 1
+        fi
+        install -m 0644 "$repo_pristine" "$backup_path"
+        echo "  No backup found; recreated $backup_path from the bundled pristine copy."
+    fi
+elif [[ ! -f "$backup_path" ]]; then
     cp "$MAIN_QML" "$backup_path"
     echo "  Backed up original to $backup_path"
 else

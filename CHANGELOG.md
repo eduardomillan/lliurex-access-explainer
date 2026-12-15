@@ -5,7 +5,7 @@ roughly the [Keep a Changelog](https://keepachangelog.com/) format.
 `VERSION` at the repo root is the single source of truth for the
 current version, also shown on the login screen's pilot-active label.
 
-## [Unreleased]
+## [1.1.0] - login-screen status indicators, upgrade-safe theme patch
 
 ### Added
 - Login-screen warning when an installed package differs from the version
@@ -31,11 +31,32 @@ current version, also shown on the login screen's pilot-active label.
   when none is found after about 60 s, `⚠ IP no disponible` if the
   plugin cannot be reached.
 
+- Upgrading no longer leaves an already-patched machine stuck on the
+  old login screen patch (and no `--force` is needed any more).
+  `scripts/install.sh` now recognizes every earlier version of this
+  project's own `Main.qml.patched` (new `sha256_previous_patched` list
+  in `sddm-theme-patch/versions.yml`) and upgrades it in place, instead
+  of refusing it as an unknown state. The pristine backup is verified
+  first, and recreated from the bundled `Main.qml.pristine` if missing,
+  so `uninstall.sh` can still restore a clean file. This is what left
+  `172.28.222.245` running the v1.0.3 patch after the 1.0.4 upgrade.
+- `.deb` package file permissions no longer inherit the pendrive's
+  forced 755 mode (`rsync --chmod=D755,F644`, executables set
+  explicitly); `.gitignore` is no longer shipped.
+
+### Added (packaging and tooling)
+- `LICENSE` (GPLv3) at the repo root, matching `debian/copyright`.
+- `scripts/build-release.sh`: builds the `.deb`, runs `lintian`, tags
+  and publishes the GitHub Release.
+- `scripts/check_status.py`: read-only check for whether a machine
+  needs an update.
+- `tests/test_theme_patch.py` now also checks that `VERSION`, the
+  generated patch, the bundled pristine file and the
+  `sha256_previous_patched` list stay consistent.
+
 ### Notes
-- Machines that already have the previous patched `Main.qml` need
-  `install.sh --force` to take this version: the pristine sha256 check
-  does not recognise the previous patched file.
-- Not yet verified on a real greeter; see the PR for the test plan.
+- The new login-screen QML is not yet verified on a real greeter; see
+  the PRs for the test plan.
 
 ## [1.0.4] - version bump only
 

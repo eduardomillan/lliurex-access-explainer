@@ -1067,7 +1067,7 @@ Item {
                 // AccessExplainer messages. Version comes from the
                 // repo's own VERSION file at patch-generation time, not
                 // hardcoded here - see PROJECT_VERSION above.
-                text: explainerLang() === "ca" ? "Assistent d'accés v1.0.4" : "Asistente de acceso v1.0.4"
+                text: explainerLang() === "ca" ? "Assistent d'accés v1.1.0" : "Asistente de acceso v1.1.0"
                 Layout.alignment: Qt.AlignHCenter
                 font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 0.96
                 opacity: 0.7

@@ -11,20 +11,42 @@
 #   cp /usr/share/sddm/themes/lliurex/Main.qml sddm-theme-patch/Main.qml.pristine
 #   python3 sddm-theme-patch/apply_patch.py
 #   diff -u Main.qml.pristine Main.qml.patched > Main.qml.patch.txt
-# then add the new dpkg version below.
+# then add the new dpkg version below. When only the patch changes (same
+# theme version), move the old sha256_patched into sha256_previous_patched.
 
 supported_versions:
   - theme_version: "23.8.0.0"
     verified_on: "2026-11-06"
     verified_host: "prn5-10366948 (ThinkPad test machine)"
     sha256_pristine: "8c30d0e90fdccf6c63056fd91851e2ea90f200844d984b770c38812c31c3f824"
-    # sha256_patched below was regenerated for the boot-time network IP
-    # retry and status indicator (GitHub issue #3) and the package-version
-    # warning (RISKS.md #1 and #2). The last value deployed to test
-    # machines was
-    # bab4064430f7597df5b5f26fc19eff857f801683762b2cacddd547a89fd4c435.
-    # The current patched file is not yet verified on a real greeter.
-    sha256_patched: "b2334330e942ac1aa311fde1b2d5c9283a2bfccd1c69b0d10904443aa2690c50"
+    # v1.1.0: boot-time network IP retry and status indicator (GitHub
+    # issue #3), package-version warning (RISKS.md #1 and #2), es/ca
+    # transient "checking" message (GitHub issue #2). Not yet verified on
+    # a real greeter.
+    sha256_patched: "a2c615181cd886bed60f78a8df92c631a4fcbdc807076d42181ede27355e0ae6"
+    # Every Main.qml.patched this project has ever produced for this
+    # theme version, newest first. install.sh treats a live Main.qml
+    # matching one of these as "our own older patch" and upgrades it in
+    # place (keeping/recreating the pristine backup) instead of refusing
+    # it as an unknown state. Whenever sha256_patched changes, move the
+    # old value to the top of this list - tests/test_theme_patch.py
+    # checks that the current sha is not listed here.
+    sha256_previous_patched:
+      - "b2334330e942ac1aa311fde1b2d5c9283a2bfccd1c69b0d10904443aa2690c50"  # 9157b8a (unreleased main)
+      - "198a8bc5451ac6cac8ca90be4582ca9284bfa17dd27235da9e6de911bdff8082"  # ba73d05
+      - "96d0649fb951fb57e88fe617deec65427420b42c9f0befd14af18beb81d0bc87"  # 7943b80
+      - "b94f5d54f7af71cb5a22932e34117a783d7bbecce21df33bf1e1e08826b8c5ab"  # 5365610
+      - "0d9c5b5a9bc652a80adde5954591f2338496f2ae1bf8d2736b4ee86d5fbdad27"  # 05e7435
+      - "bab4064430f7597df5b5f26fc19eff857f801683762b2cacddd547a89fd4c435"  # v1.0.4 (last released, deployed on test machines)
+      - "5fab92233bb1c1633cf8c75f65c3ff88e6c508135808b86021ffd751cb555dfc"  # v1.0.3 (never committed; reconstructed, matches the live file seen on .245)
+      - "ad629f7d34c66f2207b11025086d67ad5bbab22a1f2474416aef613f59afbd22"  # v1.0.0 label (9fabb38)
+      - "89b40e340992cade6eb822cef819b5e87305af89ab9dcce457cad413427b765e"  # 14da0b3
+      - "fe36ca58dee050af311edee167c6e368c2130ea563121c3da9d0a51f8c7c28f7"  # 1b93bd6
+      - "d2af24f7586045556eea6dfca5f7aa33dc6d337e8e1c4b98b274de72f48df901"  # e835dc0
+      - "90c4fe1b9a2e28e3f3a4ec228e6020e9437d4cff9aa1450d78a802ab7823d82d"  # 126d8aa
+      - "eac31ce17f04f63b775cceb747b2069238b4db62dbb50b8ac849880dfb483de1"  # bbcc21c
+      - "056c0f0edc76878f1ca69a39289d36cab402e9207a6a117a7c7175d4b4b14a30"  # dac1c40
+      - "d522f4323a40a77b9b1a6c33a4ddc35c948519e500d5e33b2350d7a9932e170c"  # 26eb19f
     # v1.0.4: only the label's version string changed (v1.0.3 -> v1.0.4),
     # no functional change in this version bump - see CHANGELOG.md.
     #

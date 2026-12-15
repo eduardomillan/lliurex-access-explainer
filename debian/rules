@@ -26,5 +26,6 @@ override_dh_install:
 		debian/lliurex-access-explainer/usr/share/lliurex-access-explainer/scripts/install.sh \
 		debian/lliurex-access-explainer/usr/share/lliurex-access-explainer/scripts/uninstall.sh \
 		debian/lliurex-access-explainer/usr/share/lliurex-access-explainer/scripts/build-release.sh \
+		debian/lliurex-access-explainer/usr/share/lliurex-access-explainer/scripts/check_status.py \
 		debian/lliurex-access-explainer/usr/share/lliurex-access-explainer/sddm-theme-patch/apply_patch.py
 	dh_install
