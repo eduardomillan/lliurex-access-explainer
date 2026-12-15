@@ -475,3 +475,91 @@ def test_local_deny_lists_never_raises_on_write_method_only_reads_used():
     assert "disable_access_denied_cdc" not in source
     assert "set_users_info" not in source
     assert "set_groups_info" not in source
+
+
+DPKG_STATUS_SAMPLE = """\
+Package: lliurex-sddm-theme
+Status: install ok installed
+Version: 23.8.0.0
+Description: theme
+ long description continuation
+
+Package: n4d
+Status: install ok installed
+Version: 0.1968.5
+
+Package: n4d-lliurex-access-control
+Status: deinstall ok config-files
+Version: 1.12.16
+
+Package: qml-module-edupals-n4d
+Status: install ok installed
+Version: 2.3.1.1
+
+Package: unrelated-package
+Status: install ok installed
+Version: 9.9
+"""
+
+
+def _write_status(tmp_path, text):
+    path = tmp_path / "status"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_installed_package_versions_reads_only_installed_tracked_packages(tmp_path):
+    explainer = make_explainer()
+    status = _write_status(tmp_path, DPKG_STATUS_SAMPLE)
+    with patch.object(ae_module, "DPKG_STATUS_FILE", status):
+        result = explainer._installed_package_versions()
+    # n4d-lliurex-access-control is only config-files (not installed),
+    # unrelated-package is not tracked.
+    assert result == {
+        "lliurex-sddm-theme": "23.8.0.0",
+        "n4d": "0.1968.5",
+        "qml-module-edupals-n4d": "2.3.1.1",
+    }
+
+
+def test_installed_package_versions_returns_none_when_status_unreadable(tmp_path):
+    explainer = make_explainer()
+    with patch.object(ae_module, "DPKG_STATUS_FILE", tmp_path / "missing"):
+        assert explainer._installed_package_versions() is None
+
+
+def test_get_package_warnings_empty_when_all_tested_versions_match(tmp_path):
+    explainer = make_explainer()
+    matching = DPKG_STATUS_SAMPLE.replace(
+        "Status: deinstall ok config-files\nVersion: 1.12.16",
+        "Status: install ok installed\nVersion: 1.12.16",
+    )
+    status = _write_status(tmp_path, matching)
+    with patch.object(ae_module, "DPKG_STATUS_FILE", status):
+        resp = explainer.get_package_warnings()
+    assert resp["return"] == []
+
+
+def test_get_package_warnings_reports_changed_and_missing_packages(tmp_path):
+    explainer = make_explainer()
+    changed = DPKG_STATUS_SAMPLE.replace("Version: 0.1968.5", "Version: 0.1969.0")
+    status = _write_status(tmp_path, changed)
+    with patch.object(ae_module, "DPKG_STATUS_FILE", status):
+        resp = explainer.get_package_warnings()
+    by_package = {w["package"]: w for w in resp["return"]}
+    assert by_package["n4d"] == {"package": "n4d", "tested": "0.1968.5", "installed": "0.1969.0"}
+    # Not installed at all -> installed is None, still a warning.
+    assert by_package["n4d-lliurex-access-control"] == {
+        "package": "n4d-lliurex-access-control",
+        "tested": "1.12.16",
+        "installed": None,
+    }
+    assert "lliurex-sddm-theme" not in by_package
+    assert "qml-module-edupals-n4d" not in by_package
+
+
+def test_get_package_warnings_empty_not_false_alarm_when_status_unreadable(tmp_path):
+    explainer = make_explainer()
+    with patch.object(ae_module, "DPKG_STATUS_FILE", tmp_path / "missing"):
+        resp = explainer.get_package_warnings()
+    assert resp["return"] == []

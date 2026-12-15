@@ -83,6 +83,19 @@ DISPLAY_SECONDS_CONFIG_FILE = Path("/etc/lliurex-access-explainer/display_second
 # directory tree instead of the real /sys.
 SYS_CLASS_NET = Path("/sys/class/net")
 
+# Package versions this build was tested against (RISKS.md #1 and #2).
+# If any of them is installed at a different version, get_package_warnings()
+# reports it and the login screen asks for an update of this project.
+# Update this table, together with sddm-theme-patch/versions.yml, only after
+# a new version has been tested on a real greeter.
+TESTED_PACKAGE_VERSIONS = {
+	"lliurex-sddm-theme": "23.8.0.0",
+	"n4d": "0.1968.5",
+	"n4d-lliurex-access-control": "1.12.16",
+	"qml-module-edupals-n4d": "2.3.1.1",
+}
+DPKG_STATUS_FILE = Path("/var/lib/dpkg/status")
+
 
 
 class AccessExplainer:
@@ -173,6 +186,55 @@ class AccessExplainer:
 	#def get_network_info
 
 	#def get_display_seconds
+
+	def _installed_package_versions(self):
+		'''Maps package name -> installed version for the packages in
+		TESTED_PACKAGE_VERSIONS, read from dpkg's status database. Read-only,
+		no subprocess. Packages that are not installed are left out. Returns
+		None if the database cannot be read, so callers can tell "unknown"
+		apart from "missing".'''
+		try:
+			text = DPKG_STATUS_FILE.read_text(encoding="utf-8", errors="replace")
+		except Exception as e:
+			print(f"AccessExplainer._installed_package_versions. Error: {e}")
+			return None
+		result = {}
+		for block in text.split("\n\n"):
+			fields = {}
+			for line in block.splitlines():
+				key, sep, value = line.partition(":")
+				if sep and key in ("Package", "Version", "Status"):
+					fields[key] = value.strip()
+			name = fields.get("Package")
+			if name in TESTED_PACKAGE_VERSIONS and fields.get("Status") == "install ok installed":
+				result[name] = fields.get("Version", "")
+		return result
+
+	#def _installed_package_versions
+
+	def get_package_warnings(self):
+		'''Anonymous, read-only. Returns one {"package", "tested", "installed"}
+		dict for each package whose installed version differs from the one
+		this build was tested with ("installed" is None if the package is
+		absent). Returns an empty list when everything matches, and also when
+		dpkg's status cannot be read: no warning is better than a false one.
+		Never raises. Each difference is also printed to the N4D log.'''
+		try:
+			installed = self._installed_package_versions()
+			if installed is None:
+				return n4d.responses.build_successful_call_response([])
+			warnings = []
+			for name, tested in TESTED_PACKAGE_VERSIONS.items():
+				version = installed.get(name)
+				if version != tested:
+					warnings.append({"package": name, "tested": tested, "installed": version})
+					print(f"AccessExplainer.get_package_warnings. {name}: tested {tested}, installed {version}")
+			return n4d.responses.build_successful_call_response(warnings)
+		except Exception as e:
+			print(f"AccessExplainer.get_package_warnings. Error: {e}")
+			return n4d.responses.build_successful_call_response([])
+
+	#def get_package_warnings
 
 	def _msg(self, category, lang):
 		lang = str(lang).lower()
