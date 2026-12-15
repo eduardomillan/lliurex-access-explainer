@@ -98,7 +98,7 @@ anyone noticing.
 immediately so the screen isn't blank while waiting; `onError` degrades
 instantly if the N4D call itself fails or times out.
 
-## 7. Accidental login breakage while testing on this ThinkPad
+## 7. Accidental login breakage while testing
 
 Patching `Main.qml` on the only machine in use for development risks
 losing the ability to log in at all if something goes wrong.
@@ -112,15 +112,11 @@ command ready is kept open before ever restarting `sddm` for real.
 ## 8. Directory credentials must never reach client machines
 
 The central directory has a read-only consultation account (see
-[LDAP_AD_INFO.md](LDAP_AD_INFO.md)). Its credentials must not be placed
-on client machines, read from client configuration, or used by the
-plugin or by any script that runs on a client.
+[LDAP_AD_INFO.md](LDAP_AD_INFO.md)). Its credentials must not be read from client configuration.
 
 Why: a shared directory credential on every client is exposed to any
 process with root on that machine, and to anyone who copies a machine
-image or its configuration. Using it to query the directory would also
-turn the plugin into a per-student lookup oracle, the same concern as
-point 5 but with access to central data.
+image or its configuration. 
 
 **Mitigation:**
 - `AccessExplainer` reads only local signals (sssd logs, `sssctl`,

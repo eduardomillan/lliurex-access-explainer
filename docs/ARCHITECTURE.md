@@ -2,7 +2,7 @@
 
 ## Problem
 
-On LliureX client machines in this school, students log in with their GVA
+On LliureX client machines in the schools, students log in with their GVA
 ID Digital / Microsoft account, authenticated against the `EDU.GVA.ES`
 Active Directory domain through SSSD. Sometimes the account authenticates
 correctly but the login is still rejected, and today the screen only shows
@@ -73,7 +73,7 @@ conversation message signal (`informationMessage`), which the theme does
 not even listen to today. A small N4D plugin plus a 3-piece patch to
 `Main.qml` is enough, reusing exactly the pattern already used for WiFi.
 
-Also verified directly on this machine:
+Also verified directly on a test machine:
 - `n4d.service` runs as `User=root` - any plugin method, even one marked
   `anonymous` in its N4D config, executes with full root privileges.
 - `AccessControlManager` (package `n4d-lliurex-access-control`) already
