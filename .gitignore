@@ -9,3 +9,7 @@ dist/
 
 # Local-only agent/collaboration notes - never committed, see AGENTS.md itself.
 AGENTS.md
+
+# Login evidence archives contain real usernames - never commit them
+# (see docs/COLLECT_LOGIN_EVIDENCE.md).
+login-evidence-*

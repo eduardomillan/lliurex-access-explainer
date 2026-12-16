@@ -5,6 +5,22 @@ roughly the [Keep a Changelog](https://keepachangelog.com/) format.
 `VERSION` at the repo root is the single source of truth for the
 current version, also shown on the login screen's pilot-active label.
 
+## [Unreleased]
+
+### Added
+- `diagnose/collect_login_evidence.sh`: read-only, machine-wide
+  collector of login evidence (PAM/SSSD/sddm journal, rotated
+  `auth.log`, `last`/`lastb`, SSSD logs, time sync, DC reachability,
+  theme patch state, `n4d` journal without RPC noise) into one private
+  `.tar.gz` per machine, with a username-free summary. See
+  `docs/COLLECT_LOGIN_EVIDENCE.md`.
+- `shellcheck` recommended in `docs/TESTING.md` and `README.md`, along
+  with `python3-pytest` and `lintian`.
+
+### Fixed
+- `scripts/install.sh`: `shellcheck` findings (an unused variable, an
+  `A && B || C` used as if/else). No behaviour change.
+
 ## [1.1.0] - login-screen status indicators, upgrade-safe theme patch
 
 ### Added

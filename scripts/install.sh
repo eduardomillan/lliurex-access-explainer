@@ -55,9 +55,11 @@ echo "  Installed $N4D_PLUGIN_DIR/AccessExplainer.py, $N4D_PLUGIN_DIR/messages.p
 echo "  Restarting n4d.service (does not affect the active graphical session)..."
 systemctl restart n4d.service
 sleep 1
-systemctl is-active --quiet n4d.service && echo "  n4d.service is active." || {
+if systemctl is-active --quiet n4d.service; then
+    echo "  n4d.service is active."
+else
     echo "  WARNING: n4d.service is not active after restart. Check: journalctl -u n4d -n 50" >&2
-}
+fi
 
 if [[ $PLUGIN_ONLY -eq 1 ]]; then
     echo "--plugin-only requested, skipping the Main.qml patch."
@@ -74,8 +76,10 @@ if [[ -z "$installed_version" ]]; then
 fi
 echo "  Installed lliurex-sddm-theme version: $installed_version"
 
-# Third field: comma-separated sha256_previous_patched list ("-" if none).
-read -r supported_sha_pristine supported_sha_patched supported_sha_previous <<<"$(python3 - "$REPO_ROOT/sddm-theme-patch/versions.yml" "$installed_version" <<'PYEOF'
+# Fields: sha256_pristine, sha256_patched (unused here: the current
+# patched sha is computed from the bundled Main.qml.patched itself), and a
+# comma-separated sha256_previous_patched list ("-" if none).
+read -r supported_sha_pristine _ supported_sha_previous <<<"$(python3 - "$REPO_ROOT/sddm-theme-patch/versions.yml" "$installed_version" <<'PYEOF'
 import sys, yaml
 path, version = sys.argv[1], sys.argv[2]
 with open(path) as fd:
