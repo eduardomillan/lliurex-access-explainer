@@ -11,12 +11,24 @@
 # the whole repo under /usr/share/lliurex-access-explainer/ and have
 # postinst/prerm call those same scripts directly - one source of
 # truth, same behavior whether installed by hand or via this package.
+#
+# rsync copies the working tree, not the git index, so anything left
+# there by a previous build is shipped too. scripts/build-release.sh
+# moves each .deb (and its .changes/.buildinfo) into dist/, so without
+# the excludes below every release embedded the previous ones. Login
+# evidence archives (login-evidence-*) hold real usernames and must
+# never end up in a package either.
 override_dh_install:
 	mkdir -p debian/lliurex-access-explainer/usr/share/lliurex-access-explainer
 	rsync -a --chmod=D755,F644 \
 		--exclude='.git/' \
 		--exclude='.gitignore' \
 		--exclude='debian/' \
+		--exclude='dist/' \
+		--exclude='*.deb' \
+		--exclude='*.buildinfo' \
+		--exclude='*.changes' \
+		--exclude='login-evidence-*' \
 		--exclude='__pycache__/' \
 		--exclude='.pytest_cache/' \
 		--exclude='AGENTS.md' \
