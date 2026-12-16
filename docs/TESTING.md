@@ -4,6 +4,22 @@ Everything here runs on the ThinkPad test machine only. Nothing in this
 project touches the 4-classroom pilot yet - see
 [FUTURE-ANSIBLE-DEPLOYMENT.md](FUTURE-ANSIBLE-DEPLOYMENT.md).
 
+## Recommended development tools
+
+Install these once on any machine used to work on the project:
+
+```bash
+sudo apt install shellcheck python3-pytest lintian
+```
+
+- `shellcheck`: static analysis for the shell scripts (see below).
+  Recommended: it catches quoting and logic mistakes that only show up
+  on a real machine, which matters for scripts that run as root or
+  touch the login screen.
+- `python3-pytest`: the unit tests (`pip3 install --user pytest` also
+  works where the package isn't available).
+- `lintian`: checks the `.deb` built by `scripts/build-release.sh`.
+
 ## 0. Unit tests (no root, no N4D, no risk)
 
 ```bash
@@ -11,6 +27,20 @@ python3 -m pytest tests/ -q
 ```
 
 Run this first, every time `n4d-plugin/AccessExplainer.py` changes.
+
+## Shell scripts: shellcheck
+
+```bash
+shellcheck -S warning scripts/*.sh diagnose/*.sh
+```
+
+Run this every time a shell script changes. It must report no warnings
+or errors. New scripts (such as `diagnose/collect_login_evidence.sh`)
+must also be free of `info`/`style` notes (`shellcheck` without `-S`);
+the older `diagnose/diagnose_login_wifigva.sh` still has a few `SC2001`
+style notes (`sed` instead of `${var//…}`), which are harmless. If a
+finding is intentional, silence it on that line with a comment saying
+why, e.g. `# shellcheck disable=SC2016  # dpkg-query format, not shell`.
 
 ## 1. Install just the plugin (no theme patch yet)
 
